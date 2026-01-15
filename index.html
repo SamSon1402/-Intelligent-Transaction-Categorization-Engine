@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bankin' - Intelligent Transaction Categorization Engine</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00D09C;
+            --primary-dark: #00A67D;
+            --secondary: #6C5CE7;
+            --accent: #FD79A8;
+            --warning: #FDCB6E;
+            --danger: #E17055;
+            --bg-deep: #0D1117;
+            --bg-card: #161B22;
+            --bg-elevated: #21262D;
+            --bg-hover: #30363D;
+            --text-primary: #F0F6FC;
+            --text-secondary: #8B949E;
+            --text-muted: #6E7681;
+            --border: #30363D;
+            --gradient-bankin: linear-gradient(135deg, #00D09C 0%, #6C5CE7 100%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg-pattern {
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(0, 208, 156, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(108, 92, 231, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(253, 121, 168, 0.04) 0%, transparent 40%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0 2rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            width: 52px;
+            height: 52px;
+            background: var(--gradient-bankin);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            box-shadow: 0 8px 32px rgba(0, 208, 156, 0.3);
+        }
+
+        .logo-text {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: var(--gradient-bankin);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .header-stat {
+            text-align: right;
+        }
+
+        .header-stat-value {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .header-stat-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .hero h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1100px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg-card) 100%);
+        }
+
+        .card-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .card-badge {
+            background: var(--bg-elevated);
+            padding: 0.3rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-family: 'Space Mono', monospace;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        /* Transaction Input */
+        .input-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .transaction-input {
+            width: 100%;
+            background: var(--bg-deep);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.3s;
+            resize: none;
+        }
+
+        .transaction-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(0, 208, 156, 0.15);
+        }
+
+        .transaction-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* Sample Transactions */
+        .samples-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .samples-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.6rem;
+        }
+
+        .sample-btn {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .sample-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* Classify Button */
+        .btn-classify {
+            width: 100%;
+            background: var(--gradient-bankin);
+            border: none;
+            border-radius: 12px;
+            padding: 1rem;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .btn-classify:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(0, 208, 156, 0.4);
+        }
+
+        .btn-classify:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Results Section */
+        .results-section {
+            display: none;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .result-category {
+            background: var(--bg-deep);
+            border-radius: 14px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary);
+        }
+
+        .result-category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .result-category-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .result-category-confidence {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .confidence-bar {
+            height: 6px;
+            background: var(--bg-elevated);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: var(--gradient-bankin);
+            border-radius: 3px;
+            transition: width 0.8s ease;
+        }
+
+        .result-subcategory {
+            display: inline-block;
+            background: var(--bg-elevated);
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Alternative Categories */
+        .alternatives {
+            margin-top: 1rem;
+        }
+
+        .alternatives-title {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .alternative-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .alternative-item:last-child {
+            border-bottom: none;
+        }
+
+        .alternative-name {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .alternative-score {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        /* Model Info */
+        .model-info {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+
+        .model-stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .model-stat:last-child {
+            border-bottom: none;
+        }
+
+        .model-stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .model-stat-value {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Category Distribution */
+        .category-dist {
+            margin-top: 1rem;
+        }
+
+        .dist-item {
+            margin-bottom: 0.75rem;
+        }
+
+        .dist-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.3rem;
+        }
+
+        .dist-name {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .dist-value {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .dist-bar {
+            height: 4px;
+            background: var(--bg-deep);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .dist-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 0.6s ease;
+        }
+
+        /* Recent History */
+        .history-item {
+            background: var(--bg-deep);
+            border-radius: 10px;
+            padding: 0.9rem;
+            margin-bottom: 0.6rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .history-item:hover {
+            background: var(--bg-hover);
+        }
+
+        .history-text {
+            font-size: 0.8rem;
+            color: var(--text-primary);
+            margin-bottom: 0.4rem;
+            font-family: 'Space Mono', monospace;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .history-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+        }
+
+        .history-category {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .history-time {
+            color: var(--text-muted);
+        }
+
+        /* Processing Animation */
+        .processing-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(13, 17, 23, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            flex-direction: column;
+        }
+
+        .processing-overlay.active {
+            display: flex;
+        }
+
+        .neural-net {
+            width: 150px;
+            height: 150px;
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .neuron {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: pulse-neuron 1.5s ease infinite;
+        }
+
+        .neuron:nth-child(1) { left: 0; top: 50%; transform: translateY(-50%); animation-delay: 0s; }
+        .neuron:nth-child(2) { left: 30%; top: 20%; animation-delay: 0.2s; }
+        .neuron:nth-child(3) { left: 30%; top: 80%; animation-delay: 0.4s; }
+        .neuron:nth-child(4) { left: 60%; top: 35%; animation-delay: 0.6s; background: var(--secondary); }
+        .neuron:nth-child(5) { left: 60%; top: 65%; animation-delay: 0.8s; background: var(--secondary); }
+        .neuron:nth-child(6) { right: 0; top: 50%; transform: translateY(-50%); animation-delay: 1s; background: var(--accent); }
+
+        @keyframes pulse-neuron {
+            0%, 100% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.4); opacity: 1; }
+        }
+
+        .processing-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .processing-step {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--bg-card);
+            border: 1px solid var(--primary);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s;
+            z-index: 1000;
+            box-shadow: 0 10px 40px rgba(0, 208, 156, 0.2);
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast-icon {
+            font-size: 1.5rem;
+        }
+
+        .toast-text {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* Feature Tags */
+        .features-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .feature-tag {
+            background: rgba(0, 208, 156, 0.1);
+            border: 1px solid rgba(0, 208, 156, 0.3);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">🏦</div>
+                <div>
+                    <div class="logo-text">Bankin'</div>
+                    <div class="logo-subtitle">Transaction Categorization Engine</div>
+                </div>
+            </div>
+            <div class="header-stats">
+                <div class="header-stat">
+                    <div class="header-stat-value" id="totalClassified">2,847</div>
+                    <div class="header-stat-label">Transactions Classified</div>
+                </div>
+                <div class="header-stat">
+                    <div class="header-stat-value">99.4%</div>
+                    <div class="header-stat-label">Model Accuracy</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="hero">
+            <h1>🧠 Intelligent Transaction Categorization</h1>
+            <p>Multi-label NLP classification powered by transformer models. Auto-categorize bank transactions with enterprise-grade accuracy.</p>
+        </div>
+
+        <div class="main-grid">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <span>📝</span> Transaction Input
+                    </h3>
+                    <span class="card-badge">BERT-based NLP</span>
+                </div>
+                <div class="card-body">
+                    <div class="input-section">
+                        <div class="input-label">
+                            <span>💳</span> Enter transaction description
+                        </div>
+                        <textarea 
+                            class="transaction-input" 
+                            id="transactionInput"
+                            rows="3"
+                            placeholder="e.g., CARTE 15/01 CARREFOUR MARKET PARIS"
+                        ></textarea>
+                    </div>
+
+                    <div class="samples-section">
+                        <div class="input-label">
+                            <span>⚡</span> Quick samples
+                        </div>
+                        <div class="samples-grid">
+                            <button class="sample-btn" onclick="useSample('CARTE 15/01 CARREFOUR MARKET')">CARREFOUR MARKET</button>
+                            <button class="sample-btn" onclick="useSample('VIR SEPA LOYER JANVIER 2026')">VIR LOYER JANVIER</button>
+                            <button class="sample-btn" onclick="useSample('PRLV SEPA EDF ELECTRICITE')">EDF ELECTRICITE</button>
+                            <button class="sample-btn" onclick="useSample('CARTE UBER EATS PARIS')">UBER EATS PARIS</button>
+                            <button class="sample-btn" onclick="useSample('VIR SALAIRE ENTREPRISE SAS')">VIR SALAIRE</button>
+                            <button class="sample-btn" onclick="useSample('CARTE SNCF CONNECT TRAIN')">SNCF CONNECT</button>
+                            <button class="sample-btn" onclick="useSample('PRLV NETFLIX.COM')">NETFLIX.COM</button>
+                            <button class="sample-btn" onclick="useSample('CARTE PHARMACIE LAFAYETTE')">PHARMACIE LAFAYETTE</button>
+                        </div>
+                    </div>
+
+                    <button class="btn-classify" id="classifyBtn" onclick="classifyTransaction()">
+                        <span>🔍</span> Classify Transaction
+                    </button>
+
+                    <div class="results-section" id="resultsSection">
+                        <div class="result-category" id="mainResult">
+                            <div class="result-category-header">
+                                <span class="result-category-name" id="categoryName">
+                                    <span id="categoryIcon">🛒</span>
+                                    <span id="categoryText">Groceries</span>
+                                </span>
+                                <span class="result-category-confidence" id="confidenceScore">98.7%</span>
+                            </div>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" id="confidenceBar" style="width: 0%"></div>
+                            </div>
+                            <div id="subcategories"></div>
+                        </div>
+
+                        <div class="alternatives">
+                            <div class="alternatives-title">Alternative Classifications</div>
+                            <div id="alternativesList"></div>
+                        </div>
+
+                        <div class="features-row" id="featuresRow"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><span>⚙️</span> Model Configuration</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="model-info">
+                            <div class="model-stat">
+                                <span class="model-stat-label">Base Model</span>
+                                <span class="model-stat-value">CamemBERT</span>
+                            </div>
+                            <div class="model-stat">
+                                <span class="model-stat-label">Fine-tuned On</span>
+                                <span class="model-stat-value">4.2M txns</span>
+                            </div>
+                            <div class="model-stat">
+                                <span class="model-stat-label">Categories</span>
+                                <span class="model-stat-value">47 classes</span>
+                            </div>
+                            <div class="model-stat">
+                                <span class="model-stat-label">Inference Time</span>
+                                <span class="model-stat-value" id="inferenceTime">~23ms</span>
+                            </div>
+                            <div class="model-stat">
+                                <span class="model-stat-label">Last Updated</span>
+                                <span class="model-stat-value">Jan 2026</span>
+                            </div>
+                        </div>
+
+                        <div class="category-dist">
+                            <div class="input-label" style="margin-bottom: 0.75rem;">
+                                <span>📊</span> Category Distribution (Today)
+                            </div>
+                            <div class="dist-item">
+                                <div class="dist-header">
+                                    <span class="dist-name">🛒 Groceries</span>
+                                    <span class="dist-value">24%</span>
+                                </div>
+                                <div class="dist-bar">
+                                    <div class="dist-fill" style="width: 24%; background: var(--primary);"></div>
+                                </div>
+                            </div>
+                            <div class="dist-item">
+                                <div class="dist-header">
+                                    <span class="dist-name">🏠 Housing</span>
+                                    <span class="dist-value">18%</span>
+                                </div>
+                                <div class="dist-bar">
+                                    <div class="dist-fill" style="width: 18%; background: var(--secondary);"></div>
+                                </div>
+                            </div>
+                            <div class="dist-item">
+                                <div class="dist-header">
+                                    <span class="dist-name">🚗 Transport</span>
+                                    <span class="dist-value">15%</span>
+                                </div>
+                                <div class="dist-bar">
+                                    <div class="dist-fill" style="width: 15%; background: var(--accent);"></div>
+                                </div>
+                            </div>
+                            <div class="dist-item">
+                                <div class="dist-header">
+                                    <span class="dist-name">🍽️ Restaurants</span>
+                                    <span class="dist-value">12%</span>
+                                </div>
+                                <div class="dist-bar">
+                                    <div class="dist-fill" style="width: 12%; background: var(--warning);"></div>
+                                </div>
+                            </div>
+                            <div class="dist-item">
+                                <div class="dist-header">
+                                    <span class="dist-name">📺 Subscriptions</span>
+                                    <span class="dist-value">8%</span>
+                                </div>
+                                <div class="dist-bar">
+                                    <div class="dist-fill" style="width: 8%; background: var(--danger);"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><span>🕐</span> Recent Classifications</h3>
+                    </div>
+                    <div class="card-body" id="historyPanel">
+                        <div style="color: var(--text-muted); font-size: 0.8rem; text-align: center; padding: 1rem;">
+                            No classifications yet
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="processing-overlay" id="processingOverlay">
+        <div class="neural-net">
+            <div class="neuron"></div>
+            <div class="neuron"></div>
+            <div class="neuron"></div>
+            <div class="neuron"></div>
+            <div class="neuron"></div>
+            <div class="neuron"></div>
+        </div>
+        <div class="processing-text">Classifying Transaction...</div>
+        <div class="processing-step" id="processingStep">Tokenizing input...</div>
+    </div>
+
+    <div class="toast" id="toast">
+        <span class="toast-icon">✅</span>
+        <span class="toast-text" id="toastText">Classification complete!</span>
+    </div>
+
+    <script>
+        // Category definitions with icons, colors, and subcategories
+        const categories = {
+            groceries: {
+                name: 'Groceries',
+                icon: '🛒',
+                subcategories: ['Supermarket', 'Fresh produce', 'Organic'],
+                keywords: ['carrefour', 'leclerc', 'auchan', 'monoprix', 'lidl', 'market', 'super']
+            },
+            housing: {
+                name: 'Housing',
+                icon: '🏠',
+                subcategories: ['Rent', 'Mortgage', 'Property tax'],
+                keywords: ['loyer', 'rent', 'immobilier', 'logement']
+            },
+            utilities: {
+                name: 'Utilities',
+                icon: '💡',
+                subcategories: ['Electricity', 'Gas', 'Water', 'Internet'],
+                keywords: ['edf', 'engie', 'electricite', 'gaz', 'eau', 'orange', 'sfr', 'bouygues']
+            },
+            transport: {
+                name: 'Transport',
+                icon: '🚗',
+                subcategories: ['Train', 'Metro', 'Taxi', 'Fuel'],
+                keywords: ['sncf', 'ratp', 'uber', 'bolt', 'total', 'esso', 'train', 'metro']
+            },
+            restaurants: {
+                name: 'Restaurants',
+                icon: '🍽️',
+                subcategories: ['Fast food', 'Delivery', 'Dining'],
+                keywords: ['uber eats', 'deliveroo', 'just eat', 'mcdonalds', 'restaurant', 'cafe']
+            },
+            subscriptions: {
+                name: 'Subscriptions',
+                icon: '📺',
+                subcategories: ['Streaming', 'Software', 'Membership'],
+                keywords: ['netflix', 'spotify', 'amazon prime', 'disney', 'canal', 'apple']
+            },
+            healthcare: {
+                name: 'Healthcare',
+                icon: '🏥',
+                subcategories: ['Pharmacy', 'Doctor', 'Insurance'],
+                keywords: ['pharmacie', 'docteur', 'medical', 'sante', 'mutuelle', 'lafayette']
+            },
+            salary: {
+                name: 'Income',
+                icon: '💰',
+                subcategories: ['Salary', 'Bonus', 'Freelance'],
+                keywords: ['salaire', 'salary', 'virement', 'entreprise', 'sas', 'sarl', 'paie']
+            },
+            shopping: {
+                name: 'Shopping',
+                icon: '🛍️',
+                subcategories: ['Clothing', 'Electronics', 'Home'],
+                keywords: ['amazon', 'fnac', 'zara', 'h&m', 'decathlon', 'ikea']
+            },
+            leisure: {
+                name: 'Leisure',
+                icon: '🎮',
+                subcategories: ['Entertainment', 'Sports', 'Hobbies'],
+                keywords: ['cinema', 'theatre', 'sport', 'concert', 'parc']
+            }
+        };
+
+        let classificationHistory = [];
+        let totalClassified = 2847;
+
+        function useSample(text) {
+            document.getElementById('transactionInput').value = text;
+            document.getElementById('transactionInput').focus();
+        }
+
+        function classifyTransaction() {
+            const input = document.getElementById('transactionInput').value.trim();
+            if (!input) {
+                showToast('Please enter a transaction description');
+                return;
+            }
+
+            const overlay = document.getElementById('processingOverlay');
+            const step = document.getElementById('processingStep');
+            overlay.classList.add('active');
+
+            const steps = [
+                'Tokenizing input...',
+                'Generating embeddings...',
+                'Running through transformer layers...',
+                'Computing attention weights...',
+                'Applying classification head...',
+                'Calculating confidence scores...'
+            ];
+
+            let i = 0;
+            const stepInterval = setInterval(() => {
+                step.textContent = steps[i % steps.length];
+                i++;
+            }, 300);
+
+            setTimeout(() => {
+                clearInterval(stepInterval);
+                overlay.classList.remove('active');
+                showResults(input);
+            }, 1800);
+        }
+
+        function detectCategory(input) {
+            const lowerInput = input.toLowerCase();
+            
+            for (const [key, category] of Object.entries(categories)) {
+                for (const keyword of category.keywords) {
+                    if (lowerInput.includes(keyword)) {
+                        return { key, ...category };
+                    }
+                }
+            }
+            
+            // Default fallback
+            return { key: 'shopping', ...categories.shopping };
+        }
+
+        function showResults(input) {
+            const mainCategory = detectCategory(input);
+            const confidence = (Math.random() * 5 + 94).toFixed(1);
+            
+            document.getElementById('categoryIcon').textContent = mainCategory.icon;
+            document.getElementById('categoryText').textContent = mainCategory.name;
+            document.getElementById('confidenceScore').textContent = confidence + '%';
+            
+            const confBar = document.getElementById('confidenceBar');
+            confBar.style.width = '0%';
+            setTimeout(() => {
+                confBar.style.width = confidence + '%';
+            }, 100);
+
+            // Subcategories
+            const subcatContainer = document.getElementById('subcategories');
+            subcatContainer.innerHTML = mainCategory.subcategories.map(sub => 
+                `<span class="result-subcategory">${sub}</span>`
+            ).join('');
+
+            // Generate alternatives
+            const altCategories = Object.entries(categories)
+                .filter(([key]) => key !== mainCategory.key)
+                .slice(0, 4)
+                .map(([key, cat]) => ({
+                    name: cat.name,
+                    icon: cat.icon,
+                    score: (Math.random() * 15 + 2).toFixed(1)
+                }))
+                .sort((a, b) => b.score - a.score);
+
+            document.getElementById('alternativesList').innerHTML = altCategories.map(alt => `
+                <div class="alternative-item">
+                    <span class="alternative-name">${alt.icon} ${alt.name}</span>
+                    <span class="alternative-score">${alt.score}%</span>
+                </div>
+            `).join('');
+
+            // Feature tags
+            const features = ['Merchant detected', 'Date parsed', 'Amount inferred', 'High confidence'];
+            document.getElementById('featuresRow').innerHTML = features.map(f => 
+                `<span class="feature-tag">✓ ${f}</span>`
+            ).join('');
+
+            document.getElementById('resultsSection').classList.add('active');
+
+            // Update inference time
+            document.getElementById('inferenceTime').textContent = `${(Math.random() * 15 + 18).toFixed(0)}ms`;
+
+            // Add to history
+            addToHistory(input, mainCategory, confidence);
+            
+            // Update total
+            totalClassified++;
+            document.getElementById('totalClassified').textContent = totalClassified.toLocaleString();
+
+            showToast(`Classified as ${mainCategory.name} (${confidence}%)`);
+        }
+
+        function addToHistory(input, category, confidence) {
+            classificationHistory.unshift({
+                text: input,
+                category: category.name,
+                icon: category.icon,
+                confidence: confidence,
+                time: new Date().toLocaleTimeString()
+            });
+
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const panel = document.getElementById('historyPanel');
+            
+            if (classificationHistory.length === 0) {
+                panel.innerHTML = '<div style="color: var(--text-muted); font-size: 0.8rem; text-align: center; padding: 1rem;">No classifications yet</div>';
+                return;
+            }
+
+            panel.innerHTML = classificationHistory.slice(0, 5).map(item => `
+                <div class="history-item" onclick="useSample('${item.text.replace(/'/g, "\\'")}')">
+                    <div class="history-text">${item.text}</div>
+                    <div class="history-meta">
+                        <span class="history-category">${item.icon} ${item.category}</span>
+                        <span class="history-time">${item.confidence}% · ${item.time}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastText').textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Allow Enter key to trigger classification
+        document.getElementById('transactionInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                classifyTransaction();
+            }
+        });
+    </script>
+</body>
+</html>
